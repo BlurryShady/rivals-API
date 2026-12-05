@@ -13,8 +13,14 @@ load_dotenv(BASE_DIR / ".env")
 # -------------------------
 # Security
 # -------------------------
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "django-insecure-dev-only-change-me")
 DEBUG = os.environ.get("DJANGO_DEBUG", "False").lower() in {"1", "true", "yes"}
+
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = "django-insecure-dev-only"
+    else:
+        raise RuntimeError("DJANGO_SECRET_KEY must be set")
 
 # -------------------------
 # Hosts / CSRF
@@ -158,7 +164,7 @@ if DATABASE_URL:
             ssl_require=not DEBUG,
         )
     }
-    # ✅ Helps Django detect/recover from dropped DB connections safely
+    # Helps Django detect/recover from dropped DB connections safely
     DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
 else:
     DATABASES = {
